@@ -15,6 +15,7 @@
     "express": "^4.19.2",
     "googleapis": "^140.0.1",
     "luxon": "^3.5.0",
+    "nodemailer": "^10.6.7",
     "twilio": "^5.3.0"
   }
 }

@@ -7,7 +7,7 @@ const { DateTime } = require('luxon');
 const config = require('./config');
 const { genererCreneauxDisponibles } = require('./utils');
 const { obtenirCreneauxOccupes, creerEvenement } = require('./services/calendar');
-const { envoyerSmsNouveauRdv } = require('./services/sms');
+const { envoyerConfirmationRdv } = require('./services/email');
 
 const app = express();
 app.use(cors());
@@ -86,13 +86,42 @@ app.post('/api/reservation', async (req, res) => {
       });
     }
 
-    // Étape 2 : création de l'événement dans le calendrier
-    await creerEvenement({ nom, telephone, courriel, service, dateISO: date, heure, dureeMinutes, message });
+    // Étape 2 : création de l'événement dans Google Calendar
+await creerEvenement({
+  nom,
+  telephone,
+  courriel,
+  service,
+  dateISO: date,
+  heure,
+  dureeMinutes,
+  message
+});
 
-    // Étape 3 : notification SMS à la propriétaire
-    //await envoyerSmsNouveauRdv({ nom, telephone, service, dateISO: date, heure });
+// Étape 3 : envoi du courriel de confirmation à la cliente
+let emailEnvoye = false;
 
-  res.status(201).json({ succes: true, message: 'Rendez-vous confirmé dans Google Calendar.' });
+try {
+  await envoyerConfirmationRdv({
+    nom,
+    courriel,
+    service,
+    dateISO: date,
+    heure
+  });
+
+  emailEnvoye = true;
+  console.log('Courriel de confirmation envoyé à la cliente.');
+} catch (emailError) {
+  console.error('Erreur lors de l’envoi du courriel:', emailError.message);
+}
+
+// Réservation confirmée même si le courriel échoue
+res.status(201).json({
+  succes: true,
+  emailEnvoye,
+  message: 'Rendez-vous confirmé dans Google Calendar.'
+});
   } catch (err) {
     console.error('Erreur /api/reservation:', err.message);
     res.status(500).json({ erreur: "La réservation n'a pas pu être complétée. Réessaie dans un instant." });
@@ -101,6 +130,9 @@ app.post('/api/reservation', async (req, res) => {
 
 app.get('/api/sante', (req, res) => res.json({ ok: true }));
 
-app.listen(config.PORT, () => {
-  console.log(`Serveur Sweet Lady démarré sur http://localhost:${config.PORT}`);
+const PORT = process.env.PORT || config.PORT;
+
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Serveur Sweet Lady démarré sur le port ${PORT}`);
+
 });
