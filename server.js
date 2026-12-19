@@ -6,8 +6,8 @@ const { DateTime } = require('luxon');
 
 const config = require('./config');
 const { genererCreneauxDisponibles } = require('./utils');
-const { obtenirCreneauxOccupes, creerEvenement } = require('./calendar');
-const { envoyerSmsNouveauRdv } = require('./sms');
+const { obtenirCreneauxOccupes, creerEvenement } = require('./services/calendar');
+const { envoyerSmsNouveauRdv } = require('./services/sms');
 
 const app = express();
 app.use(cors());
@@ -90,9 +90,9 @@ app.post('/api/reservation', async (req, res) => {
     await creerEvenement({ nom, telephone, courriel, service, dateISO: date, heure, dureeMinutes, message });
 
     // Étape 3 : notification SMS à la propriétaire
-    await envoyerSmsNouveauRdv({ nom, telephone, service, dateISO: date, heure });
+    //await envoyerSmsNouveauRdv({ nom, telephone, service, dateISO: date, heure });
 
-    res.status(201).json({ succes: true, message: 'Rendez-vous confirmé et texto envoyé.' });
+  res.status(201).json({ succes: true, message: 'Rendez-vous confirmé dans Google Calendar.' });
   } catch (err) {
     console.error('Erreur /api/reservation:', err.message);
     res.status(500).json({ erreur: "La réservation n'a pas pu être complétée. Réessaie dans un instant." });

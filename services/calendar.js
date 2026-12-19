@@ -1,6 +1,6 @@
 const { google } = require('googleapis');
 const { DateTime } = require('luxon');
-const config = require('./config');
+const config = require('../config');
 
 /**
  * Authentification via compte de service Google.
